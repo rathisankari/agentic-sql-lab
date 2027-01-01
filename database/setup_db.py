@@ -1,9 +1,8 @@
 import sqlite3
 from pathlib import Path
-
+DB_PATH = Path(__file__).parent / "practice.db"
 
 def main():
-    DB_PATH = Path(__file__).parent / "practice.db"
 
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
@@ -81,7 +80,6 @@ def main():
     print("Total Customers:",cur.fetchone()[0])
     cur.execute("select count(*)from orders")
     print("Total Orders:",cur.fetchone()[0])
-# Close connection
     conn.close()
 
 if __name__ == "__main__":
