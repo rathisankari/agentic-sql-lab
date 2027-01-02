@@ -1,15 +1,29 @@
 import sqlite3
 from database.setup_db import DB_PATH
+
+
 def run_sql(sql):
+    """Execute an SQL query and return its results or an error."""
+
     try:
-        conn=sqlite3.connect(
-            DB_PATH.resolve().as_uri() +"?mode=ro",
-                    uri=True        )
+        conn = sqlite3.connect(
+            DB_PATH.resolve().as_uri() + "?mode=ro",
+            uri=True
+        )
+
         try:
-            cur=conn.cursor()
+            cur = conn.cursor()
             cur.execute(sql)
-            rows=cur.fetchall()
-            columns=[column[0] for column in cur.description]
+
+            if cur.description is None:
+                return {
+                    "ok": False,
+                    "error": "Query did not return any result set."
+                }
+
+            rows = cur.fetchall()
+            columns = [column[0] for column in cur.description]
+
             return {
                 "ok": True,
                 "columns": columns,
@@ -24,6 +38,8 @@ def run_sql(sql):
             "ok": False,
             "error": str(e)
         }
+
+
 if __name__ == "__main__":
 
     queries = [
@@ -31,7 +47,10 @@ if __name__ == "__main__":
         "SELEC name FROM customers",
         "SELECT * FROM employees",
         "SELECT salary FROM customers",
-        "SELECT name FROM customers WHERE city = 'chennai'"
+        "SELECT name FROM customers WHERE city = 'chennai'",
+        "DROP TABLE customers",
+        "SELECT 1; DROP TABLE customers",
+        ""
     ]
 
     for query in queries:
